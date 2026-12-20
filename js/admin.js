@@ -4,7 +4,7 @@
   var BUCKET = JH_CONFIG.bucket;
   var FULL_MAX = 2560, THUMB_MAX = 900;
 
-  var state = { user: null, categories: [], photos: [], editing: null, file: null, processed: null, exif: null };
+  var state = { user: null, categories: [], photos: [], editing: null, file: null, processed: null, exif: null, focus: { x: 50, y: 50 }, previewUrl: '' };
   var $ = function (id) { return document.getElementById(id); };
 
   function show(view) {
@@ -125,10 +125,20 @@
       return '<li data-id="' + c.id + '">' +
         '<input type="text" value="' + esc(c.name) + '" maxlength="60" aria-label="Nombre de la categoría">' +
         '<span class="cnt">' + (counts[c.id] || 0) + ' fotos</span>' +
+        coverSelect(c) +
         '<button type="button" class="ibtn" data-act="up" aria-label="Subir"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
         '<button type="button" class="ibtn" data-act="down" aria-label="Bajar"' + (i === state.categories.length - 1 ? ' disabled' : '') + '>↓</button>' +
         '<button type="button" class="ibtn danger" data-act="del" aria-label="Borrar categoría">✕</button></li>';
     }).join('');
+  }
+
+  function coverSelect(c) {
+    var ps = state.photos.filter(function (p) { return p.category_id === c.id; });
+    if (!ps.length) return '';
+    return '<select class="cover-sel" aria-label="Foto de portada del álbum ' + esc(c.name) + '">' +
+      '<option value="">Portada: la más reciente</option>' +
+      ps.map(function (p) { return '<option value="' + p.id + '"' + (c.cover_photo_id === p.id ? ' selected' : '') + '>Portada: ' + esc(p.title) + '</option>'; }).join('') +
+      '</select>';
   }
 
   $('newCatForm').addEventListener('submit', async function (ev) {
@@ -146,6 +156,13 @@
   });
 
   $('catList').addEventListener('change', async function (ev) {
+    if (ev.target.classList.contains('cover-sel')) {
+      var cid = ev.target.closest('li').dataset.id;
+      var rr = await db.from('categories').update({ cover_photo_id: ev.target.value || null }).eq('id', cid);
+      toast(rr.error ? 'No se ha podido cambiar la portada' : 'Portada del álbum cambiada');
+      await loadCategories();
+      return;
+    }
     if (ev.target.tagName !== 'INPUT') return;
     var id = ev.target.closest('li').dataset.id;
     var name = ev.target.value.trim();
@@ -194,7 +211,7 @@
     $('photoList').innerHTML = list.map(function (p) {
       var c = state.categories.filter(function (x) { return x.id === p.category_id; })[0];
       return '<button type="button" class="pitem" data-id="' + p.id + '">' +
-        '<img src="' + esc(jhPhotoUrl(p.path_thumb)) + '" alt="" loading="lazy">' +
+        '<img src="' + esc(jhPhotoUrl(p.path_thumb)) + '" alt="" loading="lazy" style="object-position:' + (p.focus_x == null ? 50 : p.focus_x) + '% ' + (p.focus_y == null ? 50 : p.focus_y) + '%">' +
         '<span class="pi"><span class="pt">' + esc(p.title) + '</span>' +
         '<span class="pm">' + (c ? esc(c.name) : 'Sin categoría') + '</span>' +
         '<span>' + (p.published ? '<span class="tag pub">Publicada</span>' : '<span class="tag">Borrador</span>') + (p.is_cover ? '<span class="tag cover">Portada</span>' : '') + '</span></span></button>';
@@ -225,18 +242,62 @@
       f.location.value = photo.location || '';
       f.is_cover.checked = !!photo.is_cover;
       if (photo.category_id) $('catSelect').value = photo.category_id;
-      $('preview').innerHTML = '<img src="' + esc(jhPhotoUrl(photo.path_full)) + '" alt="">';
+      state.focus = { x: photo.focus_x == null ? 50 : photo.focus_x, y: photo.focus_y == null ? 50 : photo.focus_y };
+      renderPreview(jhPhotoUrl(photo.path_full));
       renderExif(photo.exif, photo.taken_at);
       $('savePublish').textContent = photo.published ? 'Guardar' : 'Publicar';
       $('saveDraft').textContent = photo.published ? 'Pasar a borrador' : 'Guardar borrador';
     } else {
+      state.focus = { x: 50, y: 50 };
+      $('preview').classList.remove('has-img');
       $('preview').innerHTML = '<span>Ninguna foto elegida</span>';
+      $('focusBox').hidden = true;
       $('exifBox').hidden = true;
       $('savePublish').textContent = 'Publicar';
       $('saveDraft').textContent = 'Guardar borrador';
     }
     openTab('editor');
   }
+
+  // ---------- Encuadre ----------
+  function renderPreview(url, pill) {
+    state.previewUrl = url;
+    $('preview').classList.add('has-img');
+    $('preview').innerHTML = '<div class="focus-wrap" id="focusWrap"><img src="' + esc(url) + '" alt="Vista previa" draggable="false"><span class="focus-dot" id="focusDot"></span></div>' + (pill ? '<span class="pill">' + esc(pill) + '</span>' : '');
+    $('focusBox').hidden = false;
+    $('cropSquare').src = url;
+    $('cropAlbum').src = url;
+    applyFocus();
+  }
+  function applyFocus() {
+    var f = state.focus;
+    var dot = $('focusDot');
+    if (dot) { dot.style.left = f.x + '%'; dot.style.top = f.y + '%'; }
+    var p = f.x + '% ' + f.y + '%';
+    $('cropSquare').style.objectPosition = p;
+    $('cropAlbum').style.objectPosition = p;
+  }
+  function setFocusFromEvent(ev) {
+    var img = document.querySelector('#focusWrap img');
+    if (!img) return;
+    var r = img.getBoundingClientRect();
+    var pt = ev.touches ? ev.touches[0] : ev;
+    state.focus.x = Math.max(0, Math.min(100, Math.round((pt.clientX - r.left) / r.width * 100)));
+    state.focus.y = Math.max(0, Math.min(100, Math.round((pt.clientY - r.top) / r.height * 100)));
+    applyFocus();
+  }
+  var dragging = false;
+  $('preview').addEventListener('pointerdown', function (ev) {
+    if (!ev.target.closest('#focusWrap')) return;
+    dragging = true;
+    ev.target.closest('#focusWrap').setPointerCapture(ev.pointerId);
+    setFocusFromEvent(ev);
+    ev.preventDefault();
+  });
+  $('preview').addEventListener('pointermove', function (ev) { if (dragging) setFocusFromEvent(ev); });
+  $('preview').addEventListener('pointerup', function () { dragging = false; });
+  $('preview').addEventListener('pointercancel', function () { dragging = false; });
+  $('focusReset').addEventListener('click', function () { state.focus = { x: 50, y: 50 }; applyFocus(); });
 
   function renderExif(e, takenAt) {
     e = e || {};
@@ -314,6 +375,7 @@
 
   async function pickFile(file) {
     setMsg('editorMsg', 'Preparando la foto…');
+    $('preview').classList.remove('has-img');
     $('preview').innerHTML = '<span>Preparando…</span>';
     try {
       var info = await readExif(file);
@@ -324,7 +386,8 @@
       state.processed = { full: full, thumb: thumb };
       state.exif = info;
       var url = URL.createObjectURL(full.blob);
-      $('preview').innerHTML = '<img src="' + url + '" alt="Vista previa"><span class="pill">' + esc(mb(file.size)) + ' → ' + esc(mb(full.blob.size)) + ' · lista</span>';
+      state.focus = { x: 50, y: 50 };
+      renderPreview(url, mb(file.size) + ' → ' + mb(full.blob.size) + ' · lista');
       renderExif(info.exif, info.taken);
       var f = $('photoForm');
       if (!f.title.value) f.title.value = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
@@ -351,6 +414,8 @@
         location: f.location.value.trim() || null,
         category_id: $('catSelect').value || null,
         is_cover: f.is_cover.checked,
+        focus_x: state.focus.x,
+        focus_y: state.focus.y,
         published: publish
       };
       var oldPaths = null;

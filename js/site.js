@@ -28,10 +28,15 @@
     return state.photos.filter(function (p) { return p.category_id === catId; });
   }
 
+  function pos(p) {
+    var x = p.focus_x == null ? 50 : p.focus_x, y = p.focus_y == null ? 50 : p.focus_y;
+    return 'object-position:' + x + '% ' + y + '%';
+  }
+
   function card(p, i, listName) {
     var c = catById(p.category_id);
     return '<button type="button" class="card" data-list="' + listName + '" data-i="' + i + '">' +
-      '<span class="ph"><img src="' + esc(jhPhotoUrl(p.path_thumb)) + '" alt="' + esc(p.title) + '" loading="lazy" width="' + (p.width || '') + '" height="' + (p.height || '') + '"></span>' +
+      '<span class="ph"><img src="' + esc(jhPhotoUrl(p.path_thumb)) + '" alt="' + esc(p.title) + '" style="' + pos(p) + '" loading="lazy" width="' + (p.width || '') + '" height="' + (p.height || '') + '"></span>' +
       '<span><span class="t">' + esc(p.title) + '</span><span class="s">' + (c ? ' · ' + esc(c.name) : '') + '</span>' +
       (p.location ? '<span class="s" style="display:block">' + esc(p.location) + '</span>' : '') + '</span></button>';
   }
@@ -44,12 +49,12 @@
     if (!cats.length) { el.innerHTML = '<p class="empty">Pronto habrá fotos aquí.</p>'; return; }
     el.innerHTML = cats.map(function (c, i) {
       var ps = photosOf(c.id);
-      var cover = ps[0];
+      var cover = ps.filter(function (p) { return p.id === c.cover_photo_id; })[0] || ps[0];
       var n = ps.length;
       return '<a class="album-row" href="#a/' + esc(c.slug) + '">' +
         '<span class="numname"><span class="num">' + String(i + 1).padStart(2, '0') + '</span></span>' +
         '<span><span class="name">' + esc(c.name) + '</span><span class="count">' + n + (n === 1 ? ' foto' : ' fotos') + '</span></span>' +
-        '<span class="thumb"><img src="' + esc(jhPhotoUrl(cover.path_thumb)) + '" alt="" loading="lazy"></span></a>';
+        '<span class="thumb"><img src="' + esc(jhPhotoUrl(cover.path_thumb)) + '" alt="" style="' + pos(cover) + '" loading="lazy"></span></a>';
     }).join('');
 
     var lines = document.getElementById('heroLines');

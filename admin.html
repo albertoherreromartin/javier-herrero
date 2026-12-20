@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Panel · Javier Herrero</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300&family=Barlow:wght@400;500;600&family=Mrs+Saint+Delafield&display=swap">
-<link rel="stylesheet" href="css/admin.css?v=3">
+<link rel="stylesheet" href="css/admin.css?v=4">
 </head>
 <body>
 
@@ -92,6 +92,15 @@
             <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden>
             <span id="dropText">Elegir foto · arrastra aquí o pulsa</span>
           </label>
+          <div class="focus-box" id="focusBox" hidden>
+            <p class="fb-title">Encuadre</p>
+            <p class="hint">Pulsa o arrastra sobre la foto para marcar lo importante (el ave, por ejemplo). Las miniaturas se recortan alrededor de ese punto.</p>
+            <div class="crops">
+              <figure><img id="cropSquare" alt=""><figcaption>Miniatura</figcaption></figure>
+              <figure><img id="cropAlbum" alt="" class="wide"><figcaption>Portada de álbum</figcaption></figure>
+            </div>
+            <button type="button" class="link" id="focusReset">Volver al centro</button>
+          </div>
           <div class="exif" id="exifBox" hidden></div>
         </div>
         <form id="photoForm" class="editor-form">
@@ -114,7 +123,7 @@
         <button type="submit" class="btn">Añadir</button>
       </form>
       <ul id="catList" class="clist"></ul>
-      <p class="hint">El orden de esta lista es el orden en la web. Una categoría sin fotos publicadas no aparece en la web.</p>
+      <p class="hint">El orden de esta lista es el orden en la web. Una categoría sin fotos publicadas no aparece en la web. En cada álbum puedes elegir qué foto sale de portada; si no eliges, sale la más reciente.</p>
     </section>
 
     <!-- Ajustes -->
@@ -156,7 +165,7 @@
 </script>
 <script src="vendor/supabase.js"></script>
 <script src="vendor/exifr.lite.js"></script>
-<script src="js/config.js?v=3"></script>
-<script src="js/admin.js?v=3"></script>
+<script src="js/config.js?v=4"></script>
+<script src="js/admin.js?v=4"></script>
 </body>
 </html>
