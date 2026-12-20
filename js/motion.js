@@ -67,7 +67,7 @@
   reveal('.section-head, .h-small, .about-text, .about-img, .contact h2, .contact form');
 
   function onRendered() {
-    revealGroup('#albumList', '.album-row');
+    revealGroup('#albumList', '.album-tile');
     revealGroup('#latestGrid', '.card');
     revealGroup('#albumGrid', '.card');
     ScrollTrigger.refresh();

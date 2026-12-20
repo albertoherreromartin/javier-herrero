@@ -83,9 +83,17 @@
     var r = await db.auth.updateUser({ password: p1 });
     if (r.error) { setMsg('setPassMsg', 'No se ha podido guardar: ' + r.error.message, true); return; }
     ev.target.reset();
+    $('cancelPass').hidden = true;
     toast('Contraseña guardada');
     await enter(r.data.user);
   });
+
+  $('changePassBtn').addEventListener('click', function () {
+    setMsg('setPassMsg', '');
+    $('cancelPass').hidden = false;
+    show('viewSetPassword');
+  });
+  $('cancelPass').addEventListener('click', function () { show('viewApp'); });
 
   document.querySelectorAll('[data-logout]').forEach(function (b) {
     b.addEventListener('click', async function () { await db.auth.signOut(); location.reload(); });

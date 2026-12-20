@@ -51,10 +51,12 @@
       var ps = photosOf(c.id);
       var cover = ps.filter(function (p) { return p.id === c.cover_photo_id; })[0] || ps[0];
       var n = ps.length;
-      return '<a class="album-row" href="#a/' + esc(c.slug) + '">' +
-        '<span class="numname"><span class="num">' + String(i + 1).padStart(2, '0') + '</span></span>' +
-        '<span><span class="name">' + esc(c.name) + '</span><span class="count">' + n + (n === 1 ? ' foto' : ' fotos') + '</span></span>' +
-        '<span class="thumb"><img src="' + esc(jhPhotoUrl(cover.path_thumb)) + '" alt="" style="' + pos(cover) + '" loading="lazy"></span></a>';
+      return '<a class="album-tile" href="#a/' + esc(c.slug) + '">' +
+        '<img src="' + esc(jhPhotoUrl(cover.path_thumb)) + '" alt="" style="' + pos(cover) + '" loading="lazy">' +
+        '<span class="frame" aria-hidden="true"></span>' +
+        '<span class="label"><span class="kicker">Álbum ' + String(i + 1).padStart(2, '0') + '</span>' +
+        '<span class="name">' + esc(c.name) + '</span><span class="rule" aria-hidden="true"></span>' +
+        '<span class="count">' + n + (n === 1 ? ' foto' : ' fotos') + '</span></span></a>';
     }).join('');
 
     var lines = document.getElementById('heroLines');
