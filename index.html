@@ -16,7 +16,10 @@
 <body>
 
 <section class="hero" id="inicio">
-  <img class="hero-img" id="heroImg" src="assets/portada.jpg" alt="Javier observando aves con el telescopio junto a un embalse">
+  <div class="hero-layers" id="heroLayers">
+    <img class="layer layer-bg" id="heroImg" src="assets/portada-fondo.jpg" alt="" fetchpriority="high">
+    <img class="layer layer-fg" id="heroFg" src="assets/portada-javier.webp" alt="Javier observando aves con el telescopio junto a un embalse">
+  </div>
   <div class="hero-shade"></div>
   <header class="hero-top">
     <nav class="topnav" aria-label="Principal">
@@ -32,6 +35,11 @@
   </div>
   <a href="#albumes" class="hint" aria-label="Bajar a los álbumes"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 9l6 6 6-6"/></svg></a>
 </section>
+
+<header class="minibar" id="minibar" aria-label="Navegación">
+  <a href="#inicio" class="mini-sig">Javier Herrero</a>
+  <nav aria-label="Secciones"><a href="#albumes">Álbumes</a><a href="#sobre">Sobre mí</a><a href="#contacto" class="accent">Contacto</a></nav>
+</header>
 
 <main>
   <section id="albumes" class="wrap section">
@@ -73,7 +81,7 @@
       <label>Email<input name="email" type="email" required maxlength="200" autocomplete="email"></label>
       <label>Mensaje<textarea name="message" rows="4" required maxlength="4000"></textarea></label>
       <input name="website" type="text" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button type="submit" class="btn-accent">Enviar</button>
+      <button type="submit" class="btn-accent" id="sendBtn"><span class="lbl">Enviar</span><svg class="tick" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
       <p id="contactStatus" class="form-status" role="status"></p>
     </form>
   </section>
@@ -107,7 +115,10 @@
 </div>
 
 <script src="vendor/supabase.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
 <script src="js/config.js"></script>
 <script src="js/site.js"></script>
+<script src="js/motion.js"></script>
 </body>
 </html>

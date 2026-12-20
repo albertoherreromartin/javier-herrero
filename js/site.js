@@ -85,6 +85,7 @@
       var img = document.getElementById('heroImg');
       img.src = jhPhotoUrl(cover.path_full);
       img.alt = cover.title;
+      document.querySelector('.hero').classList.add('single');
     }
   }
 
@@ -105,26 +106,68 @@
   // Visor
   var lb = document.getElementById('lightbox');
   var lastFocus = null;
+  var canVT = !!document.startViewTransition && !reduceMotion;
+  var lbImgEl = document.getElementById('lbImg');
+  var openThumb = null;
+  function thumbFor(listName, i) {
+    return document.querySelector('.card[data-list="' + listName + '"][data-i="' + i + '"] img');
+  }
   function openLb(listName, i) {
     state.list = lists[listName] || [];
+    state.listName = listName;
     state.index = i;
     lastFocus = document.activeElement;
-    showLb();
-    lb.hidden = false;
-    document.body.style.overflow = 'hidden';
-    document.getElementById('lbClose').focus();
+    var thumb = thumbFor(listName, i);
+    var reveal = function () {
+      if (thumb) thumb.style.viewTransitionName = '';
+      lbImgEl.style.viewTransitionName = 'foto';
+      // la miniatura ya está en caché: el paso se ve al instante y luego carga la grande
+      if (thumb) lbImgEl.src = thumb.currentSrc || thumb.src;
+      showLb();
+      lb.hidden = false;
+      document.body.style.overflow = 'hidden';
+    };
+    if (canVT && thumb) {
+      thumb.style.viewTransitionName = 'foto';
+      var t = document.startViewTransition(reveal);
+      t.finished.finally(function () { lbImgEl.style.viewTransitionName = ''; document.getElementById('lbClose').focus(); });
+    } else {
+      reveal();
+      document.getElementById('lbClose').focus();
+    }
   }
   function closeLb() {
-    lb.hidden = true;
-    document.body.style.overflow = '';
-    if (lastFocus) lastFocus.focus();
+    var thumb = thumbFor(state.listName, state.index);
+    var hide = function () {
+      lb.hidden = true;
+      document.body.style.overflow = '';
+      lbImgEl.style.viewTransitionName = '';
+      if (thumb) thumb.style.viewTransitionName = 'foto';
+    };
+    if (canVT && thumb && isInView(thumb)) {
+      lbImgEl.style.viewTransitionName = 'foto';
+      var t = document.startViewTransition(hide);
+      t.finished.finally(function () { thumb.style.viewTransitionName = ''; if (lastFocus) lastFocus.focus(); });
+    } else {
+      hide();
+      if (thumb) thumb.style.viewTransitionName = '';
+      if (lastFocus) lastFocus.focus();
+    }
+  }
+  function isInView(el) {
+    var r = el.getBoundingClientRect();
+    return r.bottom > 0 && r.top < window.innerHeight;
   }
   function showLb() {
     var p = state.list[state.index];
     if (!p) return;
     var c = catById(p.category_id);
     var img = document.getElementById('lbImg');
-    img.src = jhPhotoUrl(p.path_full);
+    var full = jhPhotoUrl(p.path_full);
+    var pre0 = new Image();
+    pre0.onload = function () { if (state.list[state.index] === p) img.src = full; };
+    pre0.src = full;
+    if (!img.src || img.getAttribute('data-id') !== p.id) img.setAttribute('data-id', p.id);
     img.alt = p.title;
     document.getElementById('lbTitle').textContent = p.title;
     var cat = document.getElementById('lbCat');
@@ -151,9 +194,20 @@
     if (nxt) { var pre = new Image(); pre.src = jhPhotoUrl(nxt.path_full); }
   }
   function step(d) {
-    if (!state.list.length) return;
-    state.index = (state.index + d + state.list.length) % state.list.length;
-    showLb();
+    if (state.list.length < 2) return;
+    var frame = document.querySelector('.lb-frame');
+    var go = function () {
+      state.index = (state.index + d + state.list.length) % state.list.length;
+      var p = state.list[state.index];
+      lbImgEl.src = jhPhotoUrl(p.path_thumb);
+      showLb();
+    };
+    if (reduceMotion || !frame.animate) { go(); return; }
+    var out = frame.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(' + (-d * 40) + 'px)' }], { duration: 140, easing: 'cubic-bezier(.4,0,1,1)' });
+    out.onfinish = function () {
+      go();
+      frame.animate([{ opacity: 0, transform: 'translateX(' + (d * 40) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.23,1,.32,1)' });
+    };
   }
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest('.card');
@@ -201,6 +255,9 @@
     } else {
       form.reset();
       status.textContent = 'Mensaje enviado. ¡Gracias!';
+      btn.classList.add('sent');
+      btn.querySelector('.lbl').textContent = 'Enviado';
+      setTimeout(function () { btn.classList.remove('sent'); btn.querySelector('.lbl').textContent = 'Enviar'; }, 3200);
     }
   });
 
@@ -217,6 +274,7 @@
     renderLatest();
     renderSettings();
     route();
+    document.dispatchEvent(new CustomEvent('jh:rendered'));
   }
   window.addEventListener('hashchange', route);
   load();
