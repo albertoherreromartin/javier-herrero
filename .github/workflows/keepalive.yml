@@ -1,0 +1,17 @@
+# Los proyectos gratuitos de Supabase se pausan tras 7 días sin actividad.
+# Esta tarea hace una consulta pequeña dos veces por semana para mantenerlo despierto.
+name: Mantener Supabase activo
+
+on:
+  schedule:
+    - cron: '17 6 * * 1,4'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consulta a la base de datos
+        run: |
+          curl -fsS "https://elhltksmtbjppkquifus.supabase.co/rest/v1/categories?select=id&limit=1" \
+            -H "apikey: sb_publishable_0e7QReFqrhD6nR8Rc83feA_i9c3WJYE" > /dev/null

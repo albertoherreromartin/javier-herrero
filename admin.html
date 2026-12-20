@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel · Javier Herrero</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300&family=Barlow:wght@400;500;600&family=Mrs+Saint+Delafield&display=swap">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<!-- Acceso -->
+<section id="viewLogin" class="auth" hidden>
+  <div class="auth-box">
+    <span class="sig">Javier Herrero</span>
+    <h1>Entrar al panel</h1>
+    <form id="loginForm">
+      <label>Email<input type="email" name="email" required autocomplete="username"></label>
+      <label>Contraseña<input type="password" name="password" required autocomplete="current-password"></label>
+      <button type="submit" class="btn">Entrar</button>
+      <button type="button" id="forgotBtn" class="link">He olvidado mi contraseña</button>
+      <p class="msg" id="loginMsg" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<section id="viewSetPassword" class="auth" hidden>
+  <div class="auth-box">
+    <span class="sig">Javier Herrero</span>
+    <h1>Elige tu contraseña</h1>
+    <form id="setPassForm">
+      <label>Nueva contraseña<input type="password" name="p1" required minlength="10" autocomplete="new-password"></label>
+      <label>Repítela<input type="password" name="p2" required minlength="10" autocomplete="new-password"></label>
+      <p class="hint">Mínimo 10 caracteres.</p>
+      <button type="submit" class="btn">Guardar contraseña</button>
+      <p class="msg" id="setPassMsg" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<section id="viewNoAccess" class="auth" hidden>
+  <div class="auth-box">
+    <h1>Sin permiso</h1>
+    <p>Este usuario no tiene acceso al panel. Pide a Alberto que lo active.</p>
+    <button type="button" class="btn" data-logout>Salir</button>
+  </div>
+</section>
+
+<!-- Panel -->
+<div id="viewApp" class="app" hidden>
+  <nav class="side" aria-label="Panel">
+    <span class="sig">Javier Herrero</span>
+    <button type="button" class="tab active" data-tab="fotos">Fotos</button>
+    <button type="button" class="tab" data-tab="categorias">Categorías</button>
+    <button type="button" class="tab" data-tab="ajustes">Sobre mí y equipo</button>
+    <button type="button" class="tab" data-tab="mensajes">Mensajes <span id="unread" class="badge" hidden></span></button>
+    <div class="side-foot">
+      <a href="./" target="_blank" rel="noopener">Ver la web ↗</a>
+      <span id="whoami"></span>
+      <button type="button" class="link" data-logout>Salir</button>
+    </div>
+  </nav>
+
+  <main class="main">
+    <!-- Fotos -->
+    <section id="tab-fotos" class="tabpane">
+      <div class="head">
+        <h1>Fotos</h1>
+        <button type="button" class="btn" id="newPhotoBtn">+ Nueva foto</button>
+      </div>
+      <div class="filters">
+        <select id="filterCat" aria-label="Filtrar por categoría"><option value="">Todas las categorías</option></select>
+      </div>
+      <div id="photoList" class="plist"></div>
+    </section>
+
+    <!-- Editor de foto -->
+    <section id="tab-editor" class="tabpane" hidden>
+      <div class="head">
+        <h1 id="editorTitle">Nueva foto</h1>
+        <div class="actions">
+          <button type="button" class="btn ghost" id="cancelEdit">Cancelar</button>
+          <button type="button" class="btn ghost" id="saveDraft">Guardar borrador</button>
+          <button type="button" class="btn" id="savePublish">Publicar</button>
+        </div>
+      </div>
+      <div class="editor">
+        <div class="editor-left">
+          <div class="preview" id="preview"><span>Ninguna foto elegida</span></div>
+          <label class="drop" id="drop">
+            <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden>
+            <span id="dropText">Elegir foto · arrastra aquí o pulsa</span>
+          </label>
+          <div class="exif" id="exifBox" hidden></div>
+        </div>
+        <form id="photoForm" class="editor-form">
+          <label>Título <span class="sub">Nombre del ave o animal, o un título libre</span><input name="title" type="text" maxlength="120" required></label>
+          <label>Categoría<select name="category_id" id="catSelect"></select></label>
+          <label>Descripción <span class="sub">Opcional</span><textarea name="description" rows="5" maxlength="2000"></textarea></label>
+          <label>Localización <span class="sub">Opcional</span><input name="location" type="text" maxlength="120" placeholder="Ej.: Laguna de la Nava, Palencia"></label>
+          <label class="check"><input type="checkbox" name="is_cover">Usar como foto de portada</label>
+          <p class="msg" id="editorMsg" role="status"></p>
+          <button type="button" class="link danger" id="deletePhoto" hidden>Borrar esta foto</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Categorías -->
+    <section id="tab-categorias" class="tabpane" hidden>
+      <div class="head"><h1>Categorías</h1></div>
+      <form id="newCatForm" class="inline">
+        <input name="name" type="text" maxlength="60" placeholder="Nueva categoría, p. ej. Paisajes" required aria-label="Nombre de la nueva categoría">
+        <button type="submit" class="btn">Añadir</button>
+      </form>
+      <ul id="catList" class="clist"></ul>
+      <p class="hint">El orden de esta lista es el orden en la web. Una categoría sin fotos publicadas no aparece en la web.</p>
+    </section>
+
+    <!-- Ajustes -->
+    <section id="tab-ajustes" class="tabpane" hidden>
+      <div class="head"><h1>Sobre mí y equipo</h1><button type="button" class="btn" id="saveSettings">Guardar</button></div>
+      <form id="settingsForm" class="settings">
+        <label>Texto de "Sobre mí" <span class="sub">Deja una línea en blanco para separar párrafos</span><textarea name="about" rows="7" maxlength="3000"></textarea></label>
+        <div class="row2">
+          <label>Cámara<input name="gear_camera" type="text" maxlength="80" placeholder="Marca y modelo"></label>
+          <label>Objetivo<input name="gear_lens" type="text" maxlength="80" placeholder="Ej.: 150-600 mm"></label>
+        </div>
+        <label>Enlace de Instagram <span class="sub">Opcional</span><input name="instagram" type="url" maxlength="200" placeholder="https://www.instagram.com/…"></label>
+        <div class="about-photo">
+          <img id="aboutPreview" alt="Foto de Sobre mí" src="assets/sobre-mi.jpg">
+          <label class="btn ghost">Cambiar foto de "Sobre mí"<input type="file" id="aboutFile" accept="image/*" hidden></label>
+        </div>
+        <p class="msg" id="settingsMsg" role="status"></p>
+      </form>
+    </section>
+
+    <!-- Mensajes -->
+    <section id="tab-mensajes" class="tabpane" hidden>
+      <div class="head"><h1>Mensajes</h1></div>
+      <div id="msgList" class="mlist"></div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+  // Se lee antes de que Supabase limpie la dirección: indica si venimos de una invitación o de "he olvidado mi contraseña".
+  window.JH_AUTH_LINK = (function () {
+    var h = location.hash || '';
+    var t = (h.match(/type=([a-z_]+)/) || [])[1] || '';
+    var err = decodeURIComponent(((h.match(/error_description=([^&]+)/) || [])[1] || '').replace(/\+/g, ' '));
+    return { type: t, error: err };
+  })();
+</script>
+<script src="vendor/supabase.js"></script>
+<script src="vendor/exifr.lite.js"></script>
+<script src="js/config.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

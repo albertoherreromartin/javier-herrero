@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Javier Herrero · Fotografía de naturaleza</title>
+<meta name="description" content="Fotografía de aves, fauna y montaña de Javier Herrero, agente forestal.">
+<meta property="og:title" content="Javier Herrero · Fotografía de naturaleza">
+<meta property="og:description" content="Aves, fauna y montaña fotografiadas por un agente forestal.">
+<meta property="og:image" content="assets/portada.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;500&family=Mrs+Saint+Delafield&display=swap">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<section class="hero" id="inicio">
+  <img class="hero-img" id="heroImg" src="assets/portada.jpg" alt="Javier observando aves con el telescopio junto a un embalse">
+  <div class="hero-shade"></div>
+  <header class="hero-top">
+    <nav class="topnav" aria-label="Principal">
+      <span class="topnav-left"><a href="#albumes">Álbumes</a><a href="#sobre">Sobre mí</a></span>
+      <span class="topnav-mid">Fotografía de naturaleza</span>
+      <a href="#contacto" class="accent">Contacto</a>
+    </nav>
+    <a href="#inicio" class="signature" aria-label="Javier Herrero, inicio"><span class="sig">Javier Herrero</span></a>
+  </header>
+  <div class="hero-bottom">
+    <h1 class="hero-title" aria-label="El monte, visto por quien lo cuida"></h1>
+    <ul class="hero-lines" id="heroLines"></ul>
+  </div>
+  <a href="#albumes" class="hint" aria-label="Bajar a los álbumes"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 9l6 6 6-6"/></svg></a>
+</section>
+
+<main>
+  <section id="albumes" class="wrap section">
+    <div class="section-head">
+      <h2>Álbumes</h2>
+    </div>
+    <div id="albumList" class="album-list"><p class="muted">Cargando…</p></div>
+  </section>
+
+  <section id="album" class="wrap section" hidden>
+    <div class="section-head">
+      <h2 id="albumTitle"></h2>
+      <a href="#albumes" class="back">← Todos los álbumes</a>
+    </div>
+    <div id="albumGrid" class="grid"></div>
+  </section>
+
+  <section id="ultimas" class="wrap section">
+    <h2 class="h-small">Últimas fotos</h2>
+    <div id="latestGrid" class="grid"></div>
+  </section>
+
+  <section id="sobre" class="wrap section about">
+    <div class="about-text">
+      <p class="eyebrow">Sobre mí</p>
+      <h2>Agente forestal, <i>fotógrafo por el camino</i></h2>
+      <div id="aboutText" class="about-body">
+        <p>Mi trabajo me lleva cada día al monte. Llevo la cámara para guardar lo que veo, sobre todo aves, y aquí lo enseño a la calidad que se merece.</p>
+      </div>
+      <a id="instaLink" class="insta" href="#" hidden>Instagram</a>
+    </div>
+    <img id="aboutImg" class="about-img" src="assets/sobre-mi.jpg" alt="Javier en una cumbre con los brazos abiertos" loading="lazy">
+  </section>
+
+  <section id="contacto" class="wrap section contact">
+    <h2>Escríbeme</h2>
+    <form id="contactForm" novalidate>
+      <label>Nombre<input name="name" type="text" required maxlength="100" autocomplete="name"></label>
+      <label>Email<input name="email" type="email" required maxlength="200" autocomplete="email"></label>
+      <label>Mensaje<textarea name="message" rows="4" required maxlength="4000"></textarea></label>
+      <input name="website" type="text" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button type="submit" class="btn-accent">Enviar</button>
+      <p id="contactStatus" class="form-status" role="status"></p>
+    </form>
+  </section>
+</main>
+
+<footer class="wrap footer">
+  <span class="footer-sig">Javier Herrero</span>
+  <span id="gear" class="gear" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></svg><span id="gearText"></span></span>
+  <span>© Fotos con derechos reservados</span>
+</footer>
+
+<div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Foto ampliada" hidden>
+  <div class="lb-stage">
+    <div class="lb-frame">
+      <img id="lbImg" alt="">
+      <span class="watermark" aria-hidden="true">Javier Herrero</span>
+    </div>
+    <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="Foto anterior"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="Foto siguiente"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
+  <aside class="lb-info">
+    <div class="lb-top">
+      <span id="lbCat" class="chip"></span>
+      <button type="button" id="lbClose" class="lb-close" aria-label="Cerrar"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <h3 id="lbTitle"></h3>
+    <p id="lbDesc" class="lb-desc"></p>
+    <p id="lbLoc" class="lb-loc" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span></span></p>
+    <dl id="lbMeta" class="lb-meta"></dl>
+  </aside>
+</div>
+
+<script src="vendor/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>
