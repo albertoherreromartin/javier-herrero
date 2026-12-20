@@ -37,7 +37,7 @@ h2 { margin: 0; font-family: var(--serif); font-weight: 300; font-size: clamp(36
 .topnav a { padding: 10px 0; }
 .topnav-left { display: flex; gap: 28px; }
 .topnav .accent { color: var(--accent); }
-.signature { font-family: var(--sig); font-size: clamp(64px, 10vw, 140px); line-height: 1; margin-top: 8px; text-shadow: 0 2px 18px rgba(0,0,0,.55); }
+.signature { font-family: var(--sig); font-size: clamp(64px, 10vw, 140px); line-height: 1; margin-top: clamp(20px, 3.5vw, 44px); text-shadow: 0 2px 18px rgba(0,0,0,.55); }
 .signature:hover { color: var(--text); }
 .sig { display: inline-block; padding: 0 24px; animation: write 2.6s .3s cubic-bezier(.6,.1,.3,1) both; }
 .hero-bottom { position: absolute; left: 0; right: 0; bottom: 64px; max-width: 1320px; margin: 0 auto; padding: 0 40px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: end; }
