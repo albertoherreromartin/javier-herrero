@@ -4,6 +4,23 @@
   var state = { categories: [], photos: [], settings: {}, list: [], index: 0 };
 
   var HERO_TITLE = 'El monte, visto por quien lo cuida';
+
+  // Escenario cuadrado de la portada: cubre la pantalla igual que object-fit: cover,
+  // para que las capas (fondo, nombre, Javier, plantas) coincidan siempre entre sí.
+  var hero = document.querySelector('.hero');
+  var stage = document.getElementById('heroStage');
+  function fitStage() {
+    var w = hero.clientWidth, h = hero.clientHeight;
+    var side = Math.max(w, h);
+    stage.style.width = side + 'px';
+    stage.style.height = side + 'px';
+    stage.style.left = ((w - side) / 2) + 'px';
+    stage.style.top = ((h - side) * 0.45) + 'px';
+    var sig = Math.min(side * 0.15, w * 0.24);
+    stage.style.setProperty('--sig-size', sig + 'px');
+  }
+  fitStage();
+  window.addEventListener('resize', fitStage);
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Título de portada palabra a palabra

@@ -11,14 +11,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;500&family=Mrs+Saint+Delafield&display=swap">
-<link rel="stylesheet" href="css/site.css?v=6">
+<link rel="stylesheet" href="css/site.css?v=7">
 </head>
 <body>
 
 <section class="hero" id="inicio">
-  <div class="hero-layers" id="heroLayers">
-    <img class="layer layer-bg" id="heroImg" src="assets/portada-fondo.jpg" alt="" fetchpriority="high">
-    <img class="layer layer-fg" id="heroFg" src="assets/portada-javier.webp" alt="Javier observando aves con el telescopio junto a un embalse">
+  <div class="hero-stage" id="heroStage">
+    <div class="layer" data-depth="bg"><img class="layer-img in-bg" id="heroImg" src="assets/capa-fondo.jpg" alt="" fetchpriority="high"></div>
+    <div class="layer layer-name" data-depth="name" aria-hidden="true"><span class="big-sig">Javier Herrero</span></div>
+    <div class="layer" data-depth="javier"><img class="layer-img in-javier" src="assets/capa-javier.webp" alt="Javier observando aves con el telescopio junto a un embalse"></div>
+    <div class="layer" data-depth="front"><img class="layer-img in-front" src="assets/capa-delante.webp" alt=""></div>
   </div>
   <div class="hero-shade"></div>
   <header class="hero-top">
@@ -117,8 +119,8 @@
 <script src="vendor/supabase.js"></script>
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
-<script src="js/config.js?v=6"></script>
-<script src="js/site.js?v=6"></script>
-<script src="js/motion.js?v=6"></script>
+<script src="js/config.js?v=7"></script>
+<script src="js/site.js?v=7"></script>
+<script src="js/motion.js?v=7"></script>
 </body>
 </html>

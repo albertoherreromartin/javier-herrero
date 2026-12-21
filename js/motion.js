@@ -15,31 +15,39 @@
   if (reduce || !window.gsap || !window.ScrollTrigger) return;
   gsap.registerPlugin(ScrollTrigger);
 
-  var bg = document.querySelector('.layer-bg');
-  var fg = document.querySelector('.layer-fg');
+  var L = {};
+  ['bg', 'name', 'javier', 'front'].forEach(function (k) { L[k] = document.querySelector('[data-depth="' + k + '"]'); });
   var bottom = document.querySelector('.hero-bottom');
+  var single = function () { return hero.classList.contains('single'); };
 
-  // 1 · Parallax por capas al hacer scroll: el fondo se queda atrás, Javier acompaña
-  gsap.to(bg, { yPercent: 7, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
-  gsap.to(fg, { yPercent: 2, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+  // 1 · Parallax por capas al hacer scroll. Cada capa va a su ritmo:
+  // el fondo se queda atrás, el nombre se esconde detrás de Javier y las plantas suben más rápido.
+  var st = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true };
+  gsap.to(L.bg, { yPercent: 10, ease: 'none', scrollTrigger: st });
+  gsap.to(L.name, { yPercent: 16, ease: 'none', scrollTrigger: st });
+  gsap.to(L.name, { opacity: 0, ease: 'none', scrollTrigger: { trigger: hero, start: '20% top', end: '70% top', scrub: true } });
+  gsap.to(L.javier, { yPercent: 3, ease: 'none', scrollTrigger: st });
+  gsap.to(L.front, { yPercent: -7, ease: 'none', scrollTrigger: st });
   gsap.to(bottom, { y: -60, opacity: 0, ease: 'none', scrollTrigger: { trigger: hero, start: '35% top', end: '85% top', scrub: true } });
 
-  // 1 · Leve movimiento con el ratón (solo ordenador)
+  // 1 · Movimiento con el ratón (solo ordenador): cuanto más cerca, más se mueve
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    var bgX = gsap.quickTo(bg, 'x', { duration: 1.2, ease: 'power3.out' });
-    var bgY = gsap.quickTo(bg, 'y', { duration: 1.2, ease: 'power3.out' });
-    var fgX = gsap.quickTo(fg, 'x', { duration: 1.2, ease: 'power3.out' });
-    var fgY = gsap.quickTo(fg, 'y', { duration: 1.2, ease: 'power3.out' });
+    var depth = { bg: -8, name: 4, javier: 12, front: 22 };
+    var mv = {};
+    Object.keys(depth).forEach(function (k) {
+      mv[k] = { x: gsap.quickTo(L[k], 'x', { duration: 1.2, ease: 'power3.out' }), y: gsap.quickTo(L[k], 'y', { duration: 1.2, ease: 'power3.out' }) };
+    });
     var active = true;
     ScrollTrigger.create({ trigger: hero, start: 'top top', end: 'bottom top', onToggle: function (self) { active = self.isActive; } });
     hero.addEventListener('pointermove', function (e) {
-      if (!active) return;
+      if (!active || single()) return;
       var nx = e.clientX / window.innerWidth - 0.5;
       var ny = e.clientY / window.innerHeight - 0.5;
-      bgX(-nx * 10); bgY(-ny * 6);
-      fgX(nx * 16); fgY(ny * 8);
+      Object.keys(depth).forEach(function (k) { mv[k].x(nx * depth[k]); mv[k].y(ny * depth[k] * 0.5); });
     });
-    hero.addEventListener('pointerleave', function () { bgX(0); bgY(0); fgX(0); fgY(0); });
+    hero.addEventListener('pointerleave', function () {
+      Object.keys(depth).forEach(function (k) { mv[k].x(0); mv[k].y(0); });
+    });
   }
 
   // 4 · Entradas al hacer scroll, una sola vez
