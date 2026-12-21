@@ -71,7 +71,7 @@
       return '<a class="album-tile" href="#a/' + esc(c.slug) + '">' +
         '<img src="' + esc(jhPhotoUrl(cover.path_thumb)) + '" alt="" style="' + pos(cover) + '" loading="lazy">' +
         '<span class="frame" aria-hidden="true"></span>' +
-        '<span class="label"><span class="kicker">Álbum ' + String(i + 1).padStart(2, '0') + '</span>' +
+        '<span class="label"><span class="kicker">Álbum</span>' +
         '<span class="name">' + esc(c.name) + '</span><span class="rule" aria-hidden="true"></span>' +
         '<span class="count">' + n + (n === 1 ? ' foto' : ' fotos') + '</span></span></a>';
     }).join('');
@@ -301,5 +301,21 @@
     document.dispatchEvent(new CustomEvent('jh:rendered'));
   }
   window.addEventListener('hashchange', route);
+
+  // Enlaces internos (Álbumes, Sobre mí, Contacto…): hacemos nosotros el desplazamiento
+  // para que no lo corten las animaciones y baste un solo clic.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey) return;
+    var id = a.getAttribute('href').slice(1);
+    if (!id || id.indexOf('a/') === 0) return; // los álbumes van por la ruta
+    var target = document.getElementById(id);
+    if (!target) return;
+    e.preventDefault();
+    if (location.hash !== '#' + id) history.pushState(null, '', '#' + id);
+    document.getElementById('album').hidden = true;
+    var y = id === 'inicio' ? 0 : target.getBoundingClientRect().top + window.scrollY - 70;
+    window.scrollTo({ top: y, behavior: reduceMotion ? 'auto' : 'smooth' });
+  });
   load();
 })();
