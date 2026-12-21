@@ -50,6 +50,9 @@
     });
   }
 
+  // Sobre mí: la foto de fondo se desplaza un poco más lenta que la página
+  if (window.matchMedia('(min-width: 901px)').matches) gsap.fromTo('.about-img', { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: '.about', start: 'top bottom', end: 'bottom top', scrub: true } });
+
   // 4 · Entradas al hacer scroll, una sola vez
   function reveal(targets, opts) {
     gsap.utils.toArray(targets).forEach(function (el) {
@@ -72,7 +75,7 @@
     });
   }
 
-  reveal('.section-head, .h-small, .about-text, .about-img, .contact h2, .contact form');
+  reveal('.section-head, .h-small, .about-text, .contact h2, .contact form');
 
   function onRendered() {
     revealGroup('#albumList', '.album-tile');
