@@ -55,7 +55,7 @@
 
   // Desplazamiento común: con Lenis si está, y si no el del navegador
   function scrollToY(y, now) {
-    if (window.jhLenis) window.jhLenis.scrollTo(y, { immediate: !!now, force: true });
+    if (window.jhLenis) { window.jhLenis.resize(); window.jhLenis.scrollTo(y, { immediate: !!now, force: true }); }
     else window.scrollTo({ top: y, behavior: now || reduceMotion ? 'auto' : 'smooth' });
   }
   function topOf(el, gap) { return Math.max(0, el.getBoundingClientRect().top + window.scrollY - (gap || 0)); }
@@ -95,6 +95,18 @@
   }
 
   var lists = {};
+
+  // Foto que se ve por el telescopio de la portada: la última publicada
+  function renderScope() {
+    var p = state.photos[0];
+    if (!p) return;
+    lists.scope = lists.latest;
+    var btn = document.getElementById('scopePhoto');
+    btn.setAttribute('aria-label', 'Ver la foto ' + p.title);
+    btn.innerHTML = '<img src="' + esc(jhPhotoUrl(p.path_thumb)) + '"' + srcset(p, 'min(66vh, 82vw)') + ' alt="" style="' + pos(p) + '">';
+    var note = noteOf(p);
+    document.getElementById('scopeCap').innerHTML = '<span class="t">' + esc(p.title) + '</span>' + (note ? '<span class="note">' + esc(note) + '</span>' : '');
+  }
 
   function coverOf(c) {
     var ps = photosOf(c.id);
@@ -400,7 +412,7 @@
     };
   }
   document.addEventListener('click', function (ev) {
-    var b = ev.target.closest('.card, .place');
+    var b = ev.target.closest('.card, .place, .scope-photo');
     if (b) openLb(b.getAttribute('data-list'), +b.getAttribute('data-i'));
   });
   document.getElementById('lbClose').addEventListener('click', closeLb);
@@ -470,10 +482,14 @@
     state.settings = r[2].data || {};
     renderAlbums();
     renderLatest();
+    renderScope();
     renderPlaces();
     renderSettings();
-    route(true);
+    // primero se montan las animaciones, que cambian la altura, y luego se va a la sección del enlace
     document.dispatchEvent(new CustomEvent('jh:rendered'));
+    route(true);
+    var sec = !openSlug && /^#[a-z]+$/.test(location.hash) && location.hash !== '#inicio' && document.querySelector(location.hash);
+    if (sec) scrollToY(topOf(sec, sec.id === 'sobre' ? 60 : 0), true);
   }
   window.addEventListener('hashchange', function () { route(); });
 

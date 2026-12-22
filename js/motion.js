@@ -4,11 +4,12 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var hero = document.querySelector('.hero');
   var minibar = document.getElementById('minibar');
+  var scoped = false; // la portada termina mirando por el telescopio
 
   // 5 · Cabecera compacta: aparece cuando la portada sale de pantalla
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (entries) {
-      minibar.classList.toggle('on', !entries[0].isIntersecting);
+      if (!scoped) minibar.classList.toggle('on', !entries[0].isIntersecting);
     }, { rootMargin: '-120px 0px 0px 0px' }).observe(hero);
   }
 
@@ -112,13 +113,15 @@
 
   // 1 · Parallax por capas al hacer scroll. Cada capa va a su ritmo:
   // el fondo se queda atrás, el nombre se esconde detrás de Javier y las plantas suben más rápido.
-  var st = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true };
-  gsap.to(L.bg, { yPercent: 10, ease: 'none', scrollTrigger: st });
-  gsap.to(L.name, { yPercent: 16, ease: 'none', scrollTrigger: st });
-  gsap.to(L.name, { opacity: 0, ease: 'none', scrollTrigger: { trigger: hero, start: '20% top', end: '70% top', scrub: true } });
-  gsap.to(L.javier, { yPercent: 3, ease: 'none', scrollTrigger: st });
-  gsap.to(L.front, { yPercent: -7, ease: 'none', scrollTrigger: st });
-  gsap.to(bottom, { y: -60, opacity: 0, ease: 'none', scrollTrigger: { trigger: hero, start: '35% top', end: '85% top', scrub: true } });
+  var parallax = gsap.context(function () {
+    var st = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true };
+    gsap.to(L.bg, { yPercent: 10, ease: 'none', scrollTrigger: st });
+    gsap.to(L.name, { yPercent: 16, ease: 'none', scrollTrigger: st });
+    gsap.to(L.name, { opacity: 0, ease: 'none', scrollTrigger: { trigger: hero, start: '20% top', end: '70% top', scrub: true } });
+    gsap.to(L.javier, { yPercent: 3, ease: 'none', scrollTrigger: st });
+    gsap.to(L.front, { yPercent: -7, ease: 'none', scrollTrigger: st });
+    gsap.to(bottom, { y: -60, opacity: 0, ease: 'none', scrollTrigger: { trigger: hero, start: '35% top', end: '85% top', scrub: true } });
+  });
 
   // 1 · Movimiento con el ratón (solo ordenador): cuanto más cerca, más se mueve
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -130,7 +133,7 @@
     var active = true;
     ScrollTrigger.create({ trigger: hero, start: 'top top', end: 'bottom top', onToggle: function (self) { active = self.isActive; } });
     hero.addEventListener('pointermove', function (e) {
-      if (!active || single()) return;
+      if (!active || single() || (scoped && window.scrollY > window.innerHeight * 0.5)) return;
       var nx = e.clientX / window.innerWidth - 0.5;
       var ny = e.clientY / window.innerHeight - 0.5;
       Object.keys(depth).forEach(function (k) { mv[k].x(nx * depth[k]); mv[k].y(ny * depth[k] * 0.5); });
@@ -181,6 +184,49 @@
         onComplete: function () { parts.forEach(function (el, i) { el.innerHTML = originals[i]; }); } });
     } });
   })();
+
+  // Mirar por el telescopio: la portada se queda fija, la cámara entra en la lente,
+  // la escena se cierra en un círculo y la última foto se enfoca dentro.
+  function buildScope() {
+    var photo = document.getElementById('scopePhoto');
+    if (scoped || single() || !photo.firstChild || hero.clientHeight > window.innerHeight + 80) return;
+    scoped = true;
+    parallax.revert();
+    var box = document.getElementById('scope'), mask = document.getElementById('scopeMask'), stage = document.getElementById('heroStage');
+    var before = window.scrollY, heroH = hero.clientHeight;
+    var LENS = { x: 0.325, y: 0.602 }; // centro de la lente dentro de la escena
+    box.hidden = false;
+    var dia = function () { return Math.round(Math.min(hero.clientHeight * 0.66, hero.clientWidth * 0.82)); };
+    var setD = function () { box.style.setProperty('--d', dia() + 'px'); };
+    setD();
+    ScrollTrigger.addEventListener('refreshInit', setD);
+    var len = function () { return Math.round(window.innerHeight * 1.7); };
+    var tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: {
+      trigger: hero, start: 'top top', end: function () { return '+=' + len(); }, pin: true, scrub: true,
+      invalidateOnRefresh: true, refreshPriority: 2,
+      onUpdate: function (self) { minibar.classList.toggle('on', self.progress > 0.3); }
+    } });
+    tl.to([bottom, '.hero-top', '.hint'], { autoAlpha: 0, duration: 0.14 }, 0.02)
+      .to(L.name, { yPercent: 7, duration: 0.4 }, 0)
+      .to(L.name, { opacity: 0, duration: 0.2 }, 0.1)
+      .to(L.front, { yPercent: 6, duration: 0.5 }, 0)
+      .fromTo(stage, { scale: 1, x: 0, y: 0, transformOrigin: LENS.x * 100 + '% ' + LENS.y * 100 + '%' }, {
+        scale: 3.2,
+        x: function () { return hero.clientWidth / 2 - (stage.offsetLeft + stage.offsetWidth * LENS.x); },
+        y: function () { return hero.clientHeight * 0.47 - (stage.offsetTop + stage.offsetHeight * LENS.y); },
+        ease: 'power2.inOut', duration: 0.5
+      }, 0)
+      .set(mask, { visibility: 'visible' }, 0.001)
+      .fromTo(mask, { '--r': function () { return Math.ceil(Math.hypot(hero.clientWidth, hero.clientHeight) * 0.56) + 'px'; } },
+        { '--r': function () { return dia() / 2 + 'px'; }, ease: 'power2.inOut', duration: 0.5 }, 0.02)
+      .fromTo(photo, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.14 }, 0.42)
+      .fromTo(photo.firstChild, { filter: 'blur(18px)', scale: 1.16 }, { filter: 'blur(0px)', scale: 1, ease: 'power1.out', duration: 0.3 }, 0.44)
+      .set([stage, '.hero-shade'], { visibility: 'hidden' }, 0.6) // ya tapada por la foto
+      .fromTo('#scopeCap', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.1 }, 0.72)
+      .to({}, { duration: 0.18 }, 0.82);
+    // si ya se había bajado de la portada, el contenido no salta
+    if (before > heroH * 0.6) window.scrollTo(0, before + len());
+  }
 
   // Últimas fotos: en ordenador la fila avanza en horizontal con el scroll.
   // Si las fotos caben en pantalla no hace falta y se queda en cuadrícula.
@@ -240,7 +286,7 @@
     revealGroup('#albumGrid', '.card');
     ScrollTrigger.refresh();
   }
-  document.addEventListener('jh:rendered', function () { buildRail(); onRendered(); });
+  document.addEventListener('jh:rendered', function () { buildScope(); buildRail(); onRendered(); });
   // al abrir o cerrar un álbum cambia la altura de la página
   document.addEventListener('jh:layout', function () {
     if (window.jhLenis) window.jhLenis.resize();
