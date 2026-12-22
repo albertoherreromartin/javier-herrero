@@ -10,8 +10,8 @@
 <meta property="og:image" content="assets/portada.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;500&family=Mrs+Saint+Delafield&display=swap">
-<link rel="stylesheet" href="css/site.css?v=11">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Barlow+Condensed:wght@200;500;700&family=Barlow:wght@400;500&family=Mrs+Saint+Delafield&display=swap">
+<link rel="stylesheet" href="css/site.css?v=12">
 </head>
 <body>
 
@@ -19,6 +19,7 @@
   <div class="hero-stage" id="heroStage">
     <div class="layer" data-depth="bg"><img class="layer-img in-bg" id="heroImg" src="assets/capa-fondo.jpg" alt="" fetchpriority="high"></div>
     <div class="layer layer-name" data-depth="name" aria-hidden="true"><span class="big-sig">Javier Herrero</span></div>
+    <div class="layer layer-clock" data-depth="clock" aria-hidden="true"><span class="clock" id="heroClock">06:42</span></div>
     <div class="layer" data-depth="javier"><img class="layer-img in-javier" src="assets/capa-javier.webp" alt="Javier observando aves con el telescopio junto a un embalse"></div>
     <div class="layer" data-depth="front"><img class="layer-img in-front" src="assets/capa-delante.webp" alt=""></div>
   </div>
@@ -51,17 +52,35 @@
     <div id="albumList" class="album-grid"><p class="muted">Cargando…</p></div>
   </section>
 
-  <section id="album" class="wrap section" hidden>
-    <div class="section-head">
-      <h2 id="albumTitle"></h2>
-      <a href="#albumes" class="back">← Todos los álbumes</a>
-    </div>
-    <div id="albumGrid" class="grid"></div>
+  <section id="album" class="album-open" aria-labelledby="albumTitle" hidden>
+    <header class="album-head" id="albumHead">
+      <img id="albumCover" alt="">
+      <span class="frame" aria-hidden="true"></span>
+      <div class="wrap album-head-in">
+        <div>
+          <span class="kicker">Álbum</span>
+          <h2 id="albumTitle" tabindex="-1"></h2>
+          <span class="count" id="albumCount"></span>
+        </div>
+        <a href="#albumes" class="back">← Todos los álbumes</a>
+      </div>
+    </header>
+    <div class="wrap"><div id="albumGrid" class="grid"></div></div>
   </section>
 
-  <section id="ultimas" class="wrap section">
-    <h2 class="h-small">Últimas fotos</h2>
-    <div id="latestGrid" class="grid"></div>
+  <section id="ultimas" class="latest">
+    <div class="latest-pin" id="latestPin">
+      <div class="wrap latest-head"><h2 class="h-small">Últimas fotos</h2><span class="rail-line" aria-hidden="true"><i id="railLine"></i></span></div>
+      <div class="latest-view"><div id="latestGrid" class="grid latest-grid"></div></div>
+    </div>
+  </section>
+
+  <section id="lugares" class="wrap section places" hidden>
+    <div class="section-head"><h2>Dónde las hice</h2></div>
+    <div class="places-in">
+      <ul id="placeList" class="place-list"></ul>
+      <div class="place-pic" id="placePic" aria-hidden="true"></div>
+    </div>
   </section>
 
   <section id="sobre" class="about">
@@ -78,7 +97,9 @@
     </div>
   </section>
 
-  <section id="contacto" class="wrap section contact">
+  <section id="contacto" class="night">
+    <canvas id="stars" class="stars" aria-hidden="true"></canvas>
+    <div class="wrap section contact">
     <h2>Escríbeme</h2>
     <form id="contactForm" novalidate>
       <label>Nombre<input name="name" type="text" required maxlength="100" autocomplete="name"></label>
@@ -88,6 +109,7 @@
       <button type="submit" class="btn-accent" id="sendBtn"><span class="lbl">Enviar</span><svg class="tick" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
       <p id="contactStatus" class="form-status" role="status"></p>
     </form>
+    </div>
   </section>
 </main>
 
@@ -106,7 +128,7 @@
     <button type="button" class="lb-nav lb-prev" id="lbPrev" aria-label="Foto anterior"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 6l-6 6 6 6"/></svg></button>
     <button type="button" class="lb-nav lb-next" id="lbNext" aria-label="Foto siguiente"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6"/></svg></button>
   </div>
-  <aside class="lb-info">
+  <aside class="lb-info" data-lenis-prevent>
     <div class="lb-top">
       <span id="lbCat" class="chip"></span>
       <button type="button" id="lbClose" class="lb-close" aria-label="Cerrar"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -114,15 +136,19 @@
     <h3 id="lbTitle"></h3>
     <p id="lbDesc" class="lb-desc"></p>
     <p id="lbLoc" class="lb-loc" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span></span></p>
-    <dl id="lbMeta" class="lb-meta"></dl>
+    <div class="fb" id="fb" hidden>
+      <button type="button" class="fb-btn" id="fbBtn" aria-expanded="false" aria-controls="fbPanel"><span>Ficha de campo</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="fb-panel" id="fbPanel"><div class="fb-clip"><div class="fb-sheet" id="fbSheet"></div></div></div>
+    </div>
   </aside>
 </div>
 
 <script src="vendor/supabase.js"></script>
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
-<script src="js/config.js?v=11"></script>
-<script src="js/site.js?v=11"></script>
-<script src="js/motion.js?v=11"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.min.js" integrity="sha384-RQrdVij4tV17GVCNldm7ZbzebBRU7iihAQXwoA4F85FcNnzI8ONL7CQz4U/GWj1D" crossorigin="anonymous"></script>
+<script src="js/config.js?v=12"></script>
+<script src="js/site.js?v=12"></script>
+<script src="js/motion.js?v=12"></script>
 </body>
 </html>
