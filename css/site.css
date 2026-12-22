@@ -38,6 +38,11 @@ h2 { margin: 0; font-family: var(--serif); font-weight: 300; font-size: clamp(36
 .hero { position: relative; height: 100vh; height: 100svh; min-height: 640px; overflow: hidden; }
 /* Portada "telón" (?portada=telon): la página sube por encima de la foto */
 .telon main { background: var(--day); box-shadow: 0 -24px 60px rgba(6,9,12,.55); }
+/* Portada "noche" (?portada=noche): anochece y los álbumes surgen de la propia noche */
+.layer-img.night-img { position: absolute; inset: 0; opacity: 0; }
+.noche main { margin-top: 45vh; background: var(--day); }
+.noche main::before { top: -45vh; height: calc(45vh + 1px); pointer-events: none; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--day) 30%, transparent) 35%, color-mix(in srgb, var(--day) 78%, transparent) 70%, var(--day)); }
+.noche #albumes { padding-top: 24px; }
 /* Portada "luz" (?portada=luz): la luz pasa de la mañana al atardecer */
 .sunset { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
 .sunset.tint { background: linear-gradient(180deg, #3B2A4E 0%, #C8643A 30%, #E9A04A 45%, #6B3A2E 75%, #2A1D22 100%); mix-blend-mode: multiply; }

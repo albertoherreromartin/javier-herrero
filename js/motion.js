@@ -15,6 +15,11 @@
     ['#sobre', [39, 31, 19]],     // tarde
     ['#contacto', [10, 16, 32]]   // noche
   ].map(function (d) { return { el: document.querySelector(d[0]), c: d[1] }; });
+  // Portada "noche": al llegar a los álbumes ya es de noche, y desde ahí amanece otra vez
+  if (!reduce && /[?&]portada=noche/.test(location.search)) {
+    DAY[0].c = [12, 19, 38];
+    DAY[1].c = [12, 19, 38];
+  }
   var lastDay = '';
   var main = document.querySelector('main');
   function paintDay() {
@@ -114,11 +119,34 @@
   if (variant === 'telon') {
     // La foto se queda quieta y se acerca despacio; la página sube y la tapa
     root.classList.add('telon');
-    ScrollTrigger.create({ trigger: hero, start: 'top top', end: 'bottom top', pin: true, pinSpacing: false, refreshPriority: 2 });
-    gsap.to(L.bg, { scale: 1.05, ease: 'none', scrollTrigger: st });
-    gsap.to(L.name, { yPercent: 7, ease: 'none', scrollTrigger: st });
-    gsap.to(L.javier, { scale: 1.1, transformOrigin: '55% 100%', ease: 'none', scrollTrigger: st });
-    gsap.to(L.front, { scale: 1.2, yPercent: 3, transformOrigin: '50% 100%', ease: 'none', scrollTrigger: st });
+    gsap.timeline({ defaults: { ease: 'none', duration: 1 }, scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', pin: true, pinSpacing: false, scrub: true, refreshPriority: 2 } })
+      .to(L.bg, { scale: 1.05 }, 0)
+      .to(L.name, { yPercent: 7 }, 0)
+      .to(L.javier, { scale: 1.1, transformOrigin: '55% 100%' }, 0)
+      .to(L.front, { scale: 1.2, yPercent: 3, transformOrigin: '50% 100%' }, 0);
+  } else if (variant === 'noche') {
+    // La escena se queda quieta mientras anochece; los álbumes suben fundidos con ella
+    root.classList.add('noche');
+    var nights = [['bg', 'fondo'], ['javier', 'javier'], ['front', 'delante']].map(function (n) {
+      var img = new Image();
+      img.className = 'layer-img night-img in-' + n[0];
+      img.alt = '';
+      img.src = 'assets/noche-' + n[1] + '.webp';
+      L[n[0]].appendChild(img);
+      return img;
+    });
+    var dusk = document.createElement('div');
+    dusk.className = 'sunset tint';
+    document.getElementById('heroStage').appendChild(dusk);
+    var span = function () { return '+=' + Math.round(hero.clientHeight + window.innerHeight * 0.45); };
+    gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: hero, start: 'top top', end: span, pin: true, pinSpacing: false, scrub: true, refreshPriority: 2 } })
+      .to(L.bg, { scale: 1.04, duration: 1 }, 0)
+      .to(L.javier, { scale: 1.07, transformOrigin: '55% 100%', duration: 1 }, 0)
+      .to(L.front, { scale: 1.14, yPercent: 2, transformOrigin: '50% 100%', duration: 1 }, 0)
+      .to(dusk, { opacity: 0.62, duration: 0.15 }, 0)
+      .to(nights, { opacity: 1, duration: 0.26 }, 0.11)
+      .to(dusk, { opacity: 0, duration: 0.2 }, 0.17)
+      .to([bottom, '.hint'], { autoAlpha: 0, duration: 0.14 }, 0.12);
   } else {
     gsap.to(L.bg, { yPercent: 10, ease: 'none', scrollTrigger: st });
     gsap.to(L.name, { yPercent: 16, ease: 'none', scrollTrigger: st });
