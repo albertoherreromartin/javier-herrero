@@ -36,17 +36,12 @@ h2 { margin: 0; font-family: var(--serif); font-weight: 300; font-size: clamp(36
 
 /* Portada */
 .hero { position: relative; height: 100vh; height: 100svh; min-height: 640px; overflow: hidden; }
-/* Mirar por el telescopio: la última foto nace en la lente y crece sobre el paisaje desenfocado */
-.stage-blur { position: absolute; inset: 0; opacity: 0; visibility: hidden; }
-.scope { position: absolute; inset: 0; z-index: 3; pointer-events: none; --cy: 48%; }
-.scope-photo { position: absolute; left: 50%; top: var(--cy); width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); padding: 0; border: 0; border-radius: 50%; overflow: hidden; background: none; cursor: pointer; pointer-events: auto; visibility: hidden; }
-.scope-photo img { width: 100%; height: 100%; object-fit: cover; }
-.scope-photo::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 calc(var(--d) * .07) calc(var(--d) * .008) rgba(6,9,12,.6), inset 0 0 0 2px rgba(238,235,226,.55); }
-.scope-photo:focus-visible { outline-offset: 6px; }
-.scope-cap { position: absolute; left: 24px; right: 24px; top: calc(var(--cy) + var(--d) / 2 + 16px); margin: 0; text-align: center; visibility: hidden; }
-.scope-cap .t { display: block; font-family: var(--serif); font-style: italic; font-weight: 300; font-size: clamp(24px, 2.4vw, 34px); line-height: 1.2; }
-.scope-cap .t, .scope-cap .note { text-shadow: 0 1px 12px rgba(10,14,18,.8); }
-.scope-cap .note { font-size: 15px; color: var(--text); }
+/* Portada "telón" (?portada=telon): la página sube por encima de la foto */
+.telon main { background: var(--day); box-shadow: 0 -24px 60px rgba(6,9,12,.55); }
+/* Portada "luz" (?portada=luz): la luz pasa de la mañana al atardecer */
+.sunset { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.sunset.tint { background: linear-gradient(180deg, #3B2A4E 0%, #C8643A 30%, #E9A04A 45%, #6B3A2E 75%, #2A1D22 100%); mix-blend-mode: multiply; }
+.sunset.glow { background: radial-gradient(60% 26% at 40% 43%, rgba(255,196,104,.95), rgba(255,140,60,.35) 55%, transparent); mix-blend-mode: soft-light; }
 .hero-stage { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1 / 1; transform-origin: 50% 45%; animation: zoom 9s var(--ease) both; }
 .layer { position: absolute; inset: 0; will-change: transform; }
 .layer-img { width: 100%; height: 100%; display: block; }

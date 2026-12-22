@@ -96,18 +96,6 @@
 
   var lists = {};
 
-  // Foto que se ve por el telescopio de la portada: la última publicada
-  function renderScope() {
-    var p = state.photos[0];
-    if (!p) return;
-    lists.scope = lists.latest;
-    var btn = document.getElementById('scopePhoto');
-    btn.setAttribute('aria-label', 'Ver la foto ' + p.title);
-    btn.innerHTML = '<img src="' + esc(jhPhotoUrl(p.path_thumb)) + '"' + srcset(p, 'min(70vh, 86vw)') + ' alt="" style="' + pos(p) + '">';
-    var note = noteOf(p);
-    document.getElementById('scopeCap').innerHTML = '<span class="t">' + esc(p.title) + '</span>' + (note ? '<span class="note">' + esc(note) + '</span>' : '');
-  }
-
   function coverOf(c) {
     var ps = photosOf(c.id);
     return ps.filter(function (p) { return p.id === c.cover_photo_id; })[0] || ps[0];
@@ -412,7 +400,7 @@
     };
   }
   document.addEventListener('click', function (ev) {
-    var b = ev.target.closest('.card, .place, .scope-photo');
+    var b = ev.target.closest('.card, .place');
     if (b) openLb(b.getAttribute('data-list'), +b.getAttribute('data-i'));
   });
   document.getElementById('lbClose').addEventListener('click', closeLb);
@@ -482,7 +470,6 @@
     state.settings = r[2].data || {};
     renderAlbums();
     renderLatest();
-    renderScope();
     renderPlaces();
     renderSettings();
     // primero se montan las animaciones, que cambian la altura, y luego se va a la sección del enlace
