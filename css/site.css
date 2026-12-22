@@ -35,18 +35,18 @@ h2 { margin: 0; font-family: var(--serif); font-weight: 300; font-size: clamp(36
 .eyebrow { margin: 0; font-family: var(--cond); font-size: 16px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
 
 /* Portada */
-@property --r { syntax: '<length>'; inherits: true; initial-value: 0px; }
 .hero { position: relative; height: 100vh; height: 100svh; min-height: 640px; overflow: hidden; }
-/* Mirar por el telescopio: la escena se cierra en un círculo y dentro aparece la última foto */
-.scope { position: absolute; inset: 0; z-index: 3; pointer-events: none; --cy: 47%; }
-.scope-mask { position: absolute; inset: 0; visibility: hidden; background: radial-gradient(circle at 50% var(--cy), transparent calc(var(--r) - 1px), var(--day) var(--r)); }
+/* Mirar por el telescopio: la última foto nace en la lente y crece sobre el paisaje desenfocado */
+.stage-blur { position: absolute; inset: 0; opacity: 0; visibility: hidden; }
+.scope { position: absolute; inset: 0; z-index: 3; pointer-events: none; --cy: 48%; }
 .scope-photo { position: absolute; left: 50%; top: var(--cy); width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); padding: 0; border: 0; border-radius: 50%; overflow: hidden; background: none; cursor: pointer; pointer-events: auto; visibility: hidden; }
 .scope-photo img { width: 100%; height: 100%; object-fit: cover; }
-.scope-photo::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 calc(var(--d) * .09) calc(var(--d) * .015) rgba(6,9,12,.75), inset 0 0 0 1px rgba(238,235,226,.25); }
+.scope-photo::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 calc(var(--d) * .07) calc(var(--d) * .008) rgba(6,9,12,.6), inset 0 0 0 2px rgba(238,235,226,.55); }
 .scope-photo:focus-visible { outline-offset: 6px; }
-.scope-cap { position: absolute; left: 24px; right: 24px; top: calc(var(--cy) + var(--d) / 2 + 22px); margin: 0; text-align: center; visibility: hidden; }
+.scope-cap { position: absolute; left: 24px; right: 24px; top: calc(var(--cy) + var(--d) / 2 + 16px); margin: 0; text-align: center; visibility: hidden; }
 .scope-cap .t { display: block; font-family: var(--serif); font-style: italic; font-weight: 300; font-size: clamp(24px, 2.4vw, 34px); line-height: 1.2; }
-.scope-cap .note { font-size: 15px; color: var(--muted); }
+.scope-cap .t, .scope-cap .note { text-shadow: 0 1px 12px rgba(10,14,18,.8); }
+.scope-cap .note { font-size: 15px; color: var(--text); }
 .hero-stage { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1 / 1; transform-origin: 50% 45%; animation: zoom 9s var(--ease) both; }
 .layer { position: absolute; inset: 0; will-change: transform; }
 .layer-img { width: 100%; height: 100%; display: block; }
@@ -59,7 +59,7 @@ h2 { margin: 0; font-family: var(--serif); font-weight: 300; font-size: clamp(36
 @keyframes front { from { transform: translateY(7%); } }
 .hero:not(.single) .signature { visibility: hidden; }
 .hero.single .layer-name, .hero.single [data-depth="javier"], .hero.single [data-depth="front"] { display: none; }
-.hero-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,27,22,.88) 0%, rgba(20,27,22,.35) 26%, rgba(20,27,22,0) 40%, rgba(20,27,22,0) 52%, color-mix(in srgb, var(--day) 94%, transparent) 100%); }
+.hero-shade { position: absolute; inset: 0 0 -2px; background: linear-gradient(180deg, rgba(20,27,22,.88) 0%, rgba(20,27,22,.35) 26%, rgba(20,27,22,0) 40%, rgba(20,27,22,0) 52%, color-mix(in srgb, var(--day) 94%, transparent) calc(100% - 14px), var(--day) calc(100% - 4px)); }
 .hero-top { position: relative; max-width: 1320px; margin: 0 auto; padding: 22px 40px 0; display: flex; flex-direction: column; align-items: center; }
 .topnav { align-self: stretch; display: flex; justify-content: space-between; align-items: center; font-family: var(--cond); font-weight: 500; font-size: 16px; letter-spacing: .12em; text-transform: uppercase; }
 .topnav a { padding: 10px 0; }

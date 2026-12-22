@@ -103,7 +103,7 @@
     lists.scope = lists.latest;
     var btn = document.getElementById('scopePhoto');
     btn.setAttribute('aria-label', 'Ver la foto ' + p.title);
-    btn.innerHTML = '<img src="' + esc(jhPhotoUrl(p.path_thumb)) + '"' + srcset(p, 'min(66vh, 82vw)') + ' alt="" style="' + pos(p) + '">';
+    btn.innerHTML = '<img src="' + esc(jhPhotoUrl(p.path_thumb)) + '"' + srcset(p, 'min(70vh, 86vw)') + ' alt="" style="' + pos(p) + '">';
     var note = noteOf(p);
     document.getElementById('scopeCap').innerHTML = '<span class="t">' + esc(p.title) + '</span>' + (note ? '<span class="note">' + esc(note) + '</span>' : '');
   }

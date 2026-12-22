@@ -133,7 +133,7 @@
     var active = true;
     ScrollTrigger.create({ trigger: hero, start: 'top top', end: 'bottom top', onToggle: function (self) { active = self.isActive; } });
     hero.addEventListener('pointermove', function (e) {
-      if (!active || single() || (scoped && window.scrollY > window.innerHeight * 0.5)) return;
+      if (!active || single() || (scoped && window.scrollY > window.innerHeight * 0.05)) return;
       var nx = e.clientX / window.innerWidth - 0.5;
       var ny = e.clientY / window.innerHeight - 0.5;
       Object.keys(depth).forEach(function (k) { mv[k].x(nx * depth[k]); mv[k].y(ny * depth[k] * 0.5); });
@@ -185,44 +185,40 @@
     } });
   })();
 
-  // Mirar por el telescopio: la portada se queda fija, la cámara entra en la lente,
-  // la escena se cierra en un círculo y la última foto se enfoca dentro.
+  // Mirar por el telescopio: la portada se queda fija y la última foto nace en la lente,
+  // crece y se enfoca mientras el paisaje se desenfoca detrás. Siempre hay imagen en pantalla.
   function buildScope() {
     var photo = document.getElementById('scopePhoto');
     if (scoped || single() || !photo.firstChild || hero.clientHeight > window.innerHeight + 80) return;
     scoped = true;
     parallax.revert();
-    var box = document.getElementById('scope'), mask = document.getElementById('scopeMask'), stage = document.getElementById('heroStage');
+    var box = document.getElementById('scope'), stage = document.getElementById('heroStage');
     var before = window.scrollY, heroH = hero.clientHeight;
     var LENS = { x: 0.325, y: 0.602 }; // centro de la lente dentro de la escena
     box.hidden = false;
-    var dia = function () { return Math.round(Math.min(hero.clientHeight * 0.66, hero.clientWidth * 0.82)); };
+    var dia = function () { return Math.round(Math.min(hero.clientHeight * 0.7, hero.clientWidth * 0.86)); };
     var setD = function () { box.style.setProperty('--d', dia() + 'px'); };
     setD();
     ScrollTrigger.addEventListener('refreshInit', setD);
-    var len = function () { return Math.round(window.innerHeight * 1.7); };
+    var len = function () { return Math.round(window.innerHeight * 1.05); };
     var tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: {
       trigger: hero, start: 'top top', end: function () { return '+=' + len(); }, pin: true, scrub: true,
       invalidateOnRefresh: true, refreshPriority: 2,
       onUpdate: function (self) { minibar.classList.toggle('on', self.progress > 0.3); }
     } });
-    tl.to([bottom, '.hero-top', '.hint'], { autoAlpha: 0, duration: 0.14 }, 0.02)
-      .to(L.name, { yPercent: 7, duration: 0.4 }, 0)
-      .to(L.name, { opacity: 0, duration: 0.2 }, 0.1)
-      .to(L.front, { yPercent: 6, duration: 0.5 }, 0)
-      .fromTo(stage, { scale: 1, x: 0, y: 0, transformOrigin: LENS.x * 100 + '% ' + LENS.y * 100 + '%' }, {
-        scale: 3.2,
-        x: function () { return hero.clientWidth / 2 - (stage.offsetLeft + stage.offsetWidth * LENS.x); },
-        y: function () { return hero.clientHeight * 0.47 - (stage.offsetTop + stage.offsetHeight * LENS.y); },
-        ease: 'power2.inOut', duration: 0.5
-      }, 0)
-      .set(mask, { visibility: 'visible' }, 0.001)
-      .fromTo(mask, { '--r': function () { return Math.ceil(Math.hypot(hero.clientWidth, hero.clientHeight) * 0.56) + 'px'; } },
-        { '--r': function () { return dia() / 2 + 'px'; }, ease: 'power2.inOut', duration: 0.5 }, 0.02)
-      .fromTo(photo, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.14 }, 0.42)
-      .fromTo(photo.firstChild, { filter: 'blur(18px)', scale: 1.16 }, { filter: 'blur(0px)', scale: 1, ease: 'power1.out', duration: 0.3 }, 0.44)
-      .set([stage, '.hero-shade'], { visibility: 'hidden' }, 0.6) // ya tapada por la foto
-      .fromTo('#scopeCap', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.1 }, 0.72)
+    // de la lente al centro de la pantalla
+    var fromX = function () { return stage.offsetLeft + stage.offsetWidth * LENS.x - hero.clientWidth / 2; };
+    var fromY = function () { return stage.offsetTop + stage.offsetHeight * LENS.y - hero.clientHeight * 0.48; };
+    var fromS = function () { return stage.offsetWidth * 0.045 / dia(); };
+    tl.to([bottom, '.hero-top', '.hint'], { autoAlpha: 0, duration: 0.16 }, 0.02)
+      .to(L.name, { yPercent: 6, duration: 0.4 }, 0)
+      .to(L.name, { opacity: 0, duration: 0.24 }, 0.08)
+      .fromTo(stage, { x: 0, y: 0, scale: 1, transformOrigin: LENS.x * 100 + '% ' + LENS.y * 100 + '%' }, { x: 0, y: 0, scale: 1.14, duration: 0.8 }, 0)
+      .fromTo('#stageBlur', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.45 }, 0.12)
+      .fromTo(photo, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.07 }, 0.04)
+      .fromTo(photo, { x: fromX, y: fromY, scale: fromS }, { x: 0, y: 0, scale: 1, ease: 'power1.inOut', duration: 0.66 }, 0.04)
+      .fromTo(photo.firstChild, { filter: 'blur(14px)', scale: 1.14 }, { filter: 'blur(0px)', scale: 1, duration: 0.42 }, 0.24)
+      .fromTo('#scopeCap', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.12 }, 0.68)
       .to({}, { duration: 0.18 }, 0.82);
     // si ya se había bajado de la portada, el contenido no salta
     if (before > heroH * 0.6) window.scrollTo(0, before + len());
