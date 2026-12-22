@@ -94,6 +94,7 @@ h2 { margin: 0; font-family: var(--serif); font-weight: 300; font-size: clamp(36
 .album-head .kicker, .album-head .count { font-family: var(--cond); font-size: 15px; letter-spacing: .2em; text-transform: uppercase; }
 .album-head .back { color: var(--text); padding: 12px 0; }
 .album-head .back:hover { color: var(--accent); }
+@media (min-width: 1400px) { .album-head { max-width: 1320px; height: min(66vh, 780px); margin: 0 auto; } .album-open { scroll-margin-top: 84px; } }
 ::view-transition-group(album) { animation-duration: 620ms; animation-timing-function: cubic-bezier(.32,.72,0,1); }
 ::view-transition-old(album), ::view-transition-new(album) { height: 100%; width: 100%; object-fit: cover; overflow: clip; }
 
