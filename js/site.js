@@ -228,6 +228,8 @@
     img.hidden = !cover;
     if (cover) {
       img.style.cssText = pos(cover);
+      // la cabecera es muy apaisada: sin punto de encuadre marcado, mejor la parte alta (cabeza del animal)
+      if (cover.focus_y == null || cover.focus_y === 50) img.style.objectPosition = (cover.focus_x == null ? 50 : cover.focus_x) + '% 12%';
       img.src = jhPhotoUrl(cover.path_thumb); // ya está en caché; la grande llega después
       var big = new Image();
       big.onload = function () { if (openSlug === c.slug) img.src = big.src; };
