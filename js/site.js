@@ -21,11 +21,14 @@
     // La hora asoma por detrás del telescopio; en pantallas estrechas ese hueco no se ve
     // y pasa a quedar detrás de la cara
     var narrow = w < side * 0.8;
-    stage.style.setProperty('--clock-size', (narrow ? Math.min(side * 0.075, w * 0.15) : side * 0.1) + 'px');
+    // en pantallas muy anchas se encoge para no chocar con el título
+    var h1 = document.querySelector('.hero-title');
+    var limit = (h1.parentNode.offsetTop + h1.offsetTop - 22 - (h - side) * 0.45) / side;
+    var wide = Math.max(0.05, Math.min(0.1, (limit - 0.51) / 0.87));
+    stage.style.setProperty('--clock-size', (narrow ? Math.min(side * 0.075, w * 0.15) : side * wide) + 'px');
     stage.style.setProperty('--clock-right', narrow ? '49.6%' : '67.6%');
     stage.style.setProperty('--clock-top', narrow ? '47.6%' : '51%');
   }
-  fitStage();
   window.addEventListener('resize', fitStage);
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -36,6 +39,9 @@
   h1.innerHTML = HERO_TITLE.split(' ').map(function (w, i) {
     return '<span class="m" aria-hidden="true"><span class="w" style="animation-delay:' + (1.6 + i * 0.12).toFixed(2) + 's">' + esc(w) + '</span></span>';
   }).join(' ');
+
+  fitStage();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitStage);
 
   function fmtDate(iso) {
     if (!iso) return '';
