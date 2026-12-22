@@ -106,7 +106,7 @@
   }
 
   var L = {};
-  ['bg', 'name', 'clock', 'javier', 'front'].forEach(function (k) { L[k] = document.querySelector('[data-depth="' + k + '"]'); });
+  ['bg', 'name', 'javier', 'front'].forEach(function (k) { L[k] = document.querySelector('[data-depth="' + k + '"]'); });
   var bottom = document.querySelector('.hero-bottom');
   var single = function () { return hero.classList.contains('single'); };
 
@@ -116,22 +116,13 @@
   gsap.to(L.bg, { yPercent: 10, ease: 'none', scrollTrigger: st });
   gsap.to(L.name, { yPercent: 16, ease: 'none', scrollTrigger: st });
   gsap.to(L.name, { opacity: 0, ease: 'none', scrollTrigger: { trigger: hero, start: '20% top', end: '70% top', scrub: true } });
-  gsap.to(L.clock, { yPercent: 16, ease: 'none', scrollTrigger: st });
-  gsap.to(L.clock, { opacity: 0, ease: 'none', scrollTrigger: { trigger: hero, start: '55% top', end: '90% top', scrub: true } });
-  // La hora avanza de 06:42 a 08:30 mientras se ve la portada
-  var clock = document.getElementById('heroClock');
-  ScrollTrigger.create({ trigger: hero, start: 'top top', end: 'bottom top', onUpdate: function (self) {
-    var min = 402 + Math.round(self.progress * 108);
-    var txt = ('0' + Math.floor(min / 60)).slice(-2) + ':' + ('0' + min % 60).slice(-2);
-    if (clock.textContent !== txt) clock.textContent = txt;
-  } });
   gsap.to(L.javier, { yPercent: 3, ease: 'none', scrollTrigger: st });
   gsap.to(L.front, { yPercent: -7, ease: 'none', scrollTrigger: st });
   gsap.to(bottom, { y: -60, opacity: 0, ease: 'none', scrollTrigger: { trigger: hero, start: '35% top', end: '85% top', scrub: true } });
 
   // 1 · Movimiento con el ratón (solo ordenador): cuanto más cerca, más se mueve
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    var depth = { bg: -8, name: 4, clock: 6, javier: 12, front: 22 };
+    var depth = { bg: -8, name: 4, javier: 12, front: 22 };
     var mv = {};
     Object.keys(depth).forEach(function (k) {
       mv[k] = { x: gsap.quickTo(L[k], 'x', { duration: 1.2, ease: 'power3.out' }), y: gsap.quickTo(L[k], 'y', { duration: 1.2, ease: 'power3.out' }) };

@@ -18,16 +18,6 @@
     stage.style.top = ((h - side) * 0.45) + 'px';
     var sig = Math.min(side * 0.15, w * 0.225);
     stage.style.setProperty('--sig-size', sig + 'px');
-    // La hora asoma por detrás del telescopio; en pantallas estrechas ese hueco no se ve
-    // y pasa a quedar detrás de la cara
-    var narrow = w < side * 0.8;
-    // en pantallas muy anchas se encoge para no chocar con el título
-    var h1 = document.querySelector('.hero-title');
-    var limit = (h1.parentNode.offsetTop + h1.offsetTop - 22 - (h - side) * 0.45) / side;
-    var wide = Math.max(0.05, Math.min(0.1, (limit - 0.51) / 0.87));
-    stage.style.setProperty('--clock-size', (narrow ? Math.min(side * 0.075, w * 0.15) : side * wide) + 'px');
-    stage.style.setProperty('--clock-right', narrow ? '49.6%' : '67.6%');
-    stage.style.setProperty('--clock-top', narrow ? '47.6%' : '51%');
   }
   window.addEventListener('resize', fitStage);
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -41,7 +31,6 @@
   }).join(' ');
 
   fitStage();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitStage);
 
   function fmtDate(iso) {
     if (!iso) return '';
